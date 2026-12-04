@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi==0.165.0",
+    # fastapi 0.165 тянет opentelemetry-api без верхней границы, а с 1.46.0 вызов
+    # _logs.get_logger() в fastapi/telemetry падает: любой запрос получает 500.
+    "opentelemetry-api==1.45.3",
     "pandas==3.0.6",
     "pyyaml==6.0.3",
     "scikit-learn==1.9.1",
