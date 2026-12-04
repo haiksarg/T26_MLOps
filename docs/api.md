@@ -30,6 +30,22 @@
 Неизвестный путь возвращает 404 `not_found`, неверный метод — 405 `method_not_allowed`.
 Оба ответа идут в формате `ErrorResponse`.
 
+## Жизненный цикл модели
+
+Модель загружается один раз в lifespan, до начала обслуживания запросов. Путь задает
+`MODEL_PATH` (по умолчанию `models/model.joblib`). Каждый запрос использует уже загруженный
+bundle; для загрузки другой модели нужен перезапуск процесса.
+
+| Файл модели | Запуск и HTTP-ответы | Что видит healthcheck Compose |
+|---|---|---|
+| корректный bundle | процесс запускается, `/healthz` и `/readyz` — 200, `/predict` выполняет прогноз | `/readyz` — 200, контейнер становится `healthy` |
+| отсутствует | процесс запускается с предупреждением в логе; `/healthz` — 200, `/readyz` и `/predict` — 503 `not_ready` | `/readyz` — 503, после неуспешных проверок контейнер становится `unhealthy` |
+| существует, но поврежден, пуст или имеет чужой формат | причина записывается в ERROR-лог, `BundleError` прерывает lifespan до обслуживания запросов; Uvicorn завершает запуск с кодом 3 | процесс завершается; контейнер имеет состояние `exited`, HTTP-ответа от него нет |
+
+В ответах 503 `request_id` совпадает с `X-Request-ID`. Причина повреждения и путь к файлу
+остаются в логе запуска. Повторная попытка HTTP-запроса не исправит поврежденный артефакт:
+нужно восстановить модель и перезапустить сервис.
+
 ## Request: `PredictionRequest`
 
 ```json
@@ -121,6 +137,7 @@ curl -i -X POST http://127.0.0.1:8080/predict -H 'Content-Type: application/json
 | изменить смысл поля (USD → тысячи USD) | нет | новое имя поля или версия API |
 | разрешить неявную конверсию `"41"` → 41 | формально да, но скрывает ошибки клиентов | только явным решением с тестом |
 | изменить `error_code` | нет: клиенты ветвятся по нему | новая версия API |
+| завершать старт при поврежденной модели вместо прежнего 503 | меняется поведение запуска; HTTP-контракт исправной и отсутствующей модели сохраняется | учитывать `exited` при развертывании, восстановить артефакт и перезапустить процесс |
 
 Совместимость определяется поведением клиентов, а не тем, что сервер запускается.
 
@@ -131,7 +148,8 @@ curl -i -X POST http://127.0.0.1:8080/predict -H 'Content-Type: application/json
 | клиент передает цель или признак будущего | `extra="forbid"` | `tests/api/test_contract.py::test_invalid_request_returns_422[target_in_request]` |
 | тип молча преобразован | `strict=True` | `test_invalid_request_returns_422[string_instead_of_int]` |
 | ответ незаметно изменился | `response_model` и OpenAPI | `test_valid_request_returns_full_response`, проверка схемы OpenAPI |
-| модель не загружена | readiness, 503 `not_ready` | `test_missing_model_returns_503_error_response` |
+| файла модели нет | процесс жив, readiness и predict — 503 `not_ready` | `tests/api/test_readiness.py::test_missing_model_is_not_ready` |
+| файл модели поврежден или несовместим | ERROR с причиной, запуск прекращается через `BundleError` | `tests/api/test_readiness.py::test_broken_model_stops_startup` |
 | ошибку нельзя найти в логах | request ID в header и body | `test_valid_request_id_is_echoed`, `assert_error` во всех тестах ошибок |
 | клиент зависит от текста ошибки | стабильный `error_code` | тесты сравнивают `error_code` и `error_type`, а не `message` |
 | внутренности утекают в ответ | 500 `internal_error` без stack trace | `test_internal_error_returns_500_without_internals` |

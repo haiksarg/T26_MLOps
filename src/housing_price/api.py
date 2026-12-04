@@ -244,11 +244,14 @@ def create_app(model_path: Path | None = None) -> FastAPI:
     async def lifespan(api: FastAPI):
         api.state.bundle = None
         api.state.model_version = None
-        try:
-            bundle = load_bundle(path)
-        except (FileNotFoundError, BundleError) as exc:
-            LOGGER.warning("модель не готова: %s", exc)
+        if not path.is_file():
+            LOGGER.warning("модель не готова: файл модели отсутствует: %s", path)
         else:
+            try:
+                bundle = load_bundle(path)
+            except BundleError as exc:
+                LOGGER.error("ошибка загрузки модели: %s", exc)
+                raise
             api.state.bundle = bundle
             api.state.model_version = os.getenv("MODEL_VERSION") or model_version(bundle)
             LOGGER.info("модель загружена: %s (%s)", path, api.state.model_version)
