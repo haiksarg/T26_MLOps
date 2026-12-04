@@ -5,10 +5,10 @@ import math
 import pytest
 from fastapi.testclient import TestClient
 
-from housing_price.api import HousingFeatures, create_app
+from housing_price.api import PredictionRequest, create_app
 from housing_price.features import FEATURES
 
-EXAMPLE = HousingFeatures.model_config["json_schema_extra"]["examples"][0]
+EXAMPLE = PredictionRequest.model_config["json_schema_extra"]["examples"][0]
 
 
 @pytest.fixture
@@ -18,7 +18,7 @@ def client(bundle_path):
 
 
 def test_request_schema_covers_exactly_model_features():
-    assert set(HousingFeatures.model_fields) == set(FEATURES)
+    assert set(PredictionRequest.model_fields) == set(FEATURES)
 
 
 def test_healthz_ok(client):

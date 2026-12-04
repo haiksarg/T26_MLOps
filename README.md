@@ -271,6 +271,16 @@ docker compose down
 
 Стадии сборки, кэш слоев, команды для PowerShell и проверки образа — [docs/container.md](docs/container.md).
 
+## API (ЛР7)
+
+Контракт сервиса версии 0.3.0: строгий `PredictionRequest`, `PredictionResponse`, единый `ErrorResponse` для 404, 422, 500 и 503,
+`X-Request-ID` в заголовке и теле, `/metrics`. Схемы, коды ответов, таблицы совместимости и рисков — [docs/api.md](docs/api.md).
+
+```bash
+MODEL_PATH=models/model.joblib uvicorn housing_price.api:app --port 8080
+python -m pytest -q tests/api
+```
+
 ## Документация
 
 - [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -278,5 +288,5 @@ docker compose down
 - [Роли команды](docs/team-roles.md)
 - [ADR 0002](docs/adr/0002-metric-and-baseline.md)
 - [Карточка данных](docs/data-card.md)
-- [Тесты](docs/testing.md) и [контейнер](docs/container.md)
+- [Тесты](docs/testing.md), [контейнер](docs/container.md) и [контракт API](docs/api.md)
 - [Лабораторные работы: роли и выполненная работа](docs/labs/README.md)

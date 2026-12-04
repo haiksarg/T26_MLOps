@@ -82,3 +82,18 @@
 | Шереметов Мурат ([@Sheremgato](https://github.com/Sheremgato)) | Smoke-test engineer | `scripts/container_smoke.py`, отчет `lr6-smoke.json` | [#54](https://github.com/haiksarg/T26_MLOps/issues/54) | `mourberg` |
 
 Review по кругу: @Sheremgato проверяет PR Кирилла, @NGHtCONTROLA — PR Андрея, @icy07 — PR Мурата и итоговый PR.
+
+# Роли команды №4 в ЛР7
+
+Контракт API версии 0.3.0: строгий request, типизированный response, единый `ErrorResponse`, OpenAPI-схема,
+HTTP contract smoke. Работа собирается в ветке `lab7/api-contract`. Каждый участник сдает **один PR** из своего форка:
+в нем и работа, и evidence card. Роль каждого отличается от его роли в ЛР6.
+
+| Участник | Роль в ЛР7 | Зона результата | Issue | Ветка для PR |
+|---|---|---|---|---|
+| Саргсян Айк ([@haiksarg](https://github.com/haiksarg)) | API contract engineer, интегратор | `PredictionRequest`, `PredictionResponse`, `ErrorResponse`, коды ответов, request ID, `/metrics`, contract tests, `docs/api.md`, tag `lr7-v1` | [#62](https://github.com/haiksarg/T26_MLOps/issues/62) | `lab7/api-contract` |
+| Комлев Кирилл ([@NGHtCONTROLA](https://github.com/NGHtCONTROLA)) | OpenAPI engineer | `scripts/export_openapi.py`, `reports/openapi/lr7-openapi.json`, тесты схемы, проверка в CI | [#63](https://github.com/haiksarg/T26_MLOps/issues/63) | `komlev` |
+| Ильин Андрей ([@icy07](https://github.com/icy07)) | HTTP contract smoke engineer | `scripts/api_contract_smoke.py`, `reports/api/lr7-contract-smoke.json`, шаг в CI | [#64](https://github.com/haiksarg/T26_MLOps/issues/64) | `adreyil` |
+| Шереметов Мурат ([@Sheremgato](https://github.com/Sheremgato)) | Model lifecycle engineer | Lifespan: 503 без модели, отказ запуска при поврежденной модели; тесты готовности | [#65](https://github.com/haiksarg/T26_MLOps/issues/65) | `mourberg` |
+
+Review по кругу: @icy07 проверяет PR Кирилла, @Sheremgato — PR Андрея, @NGHtCONTROLA — PR Мурата и итоговый PR.

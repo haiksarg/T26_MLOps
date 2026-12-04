@@ -11,9 +11,9 @@ import joblib
 import pytest
 from fastapi.testclient import TestClient
 
-from housing_price.api import NOT_READY, HousingFeatures, create_app
+from housing_price.api import NOT_READY, PredictionRequest, create_app
 
-EXAMPLE = HousingFeatures.model_config["json_schema_extra"]["examples"][0]
+EXAMPLE = PredictionRequest.model_config["json_schema_extra"]["examples"][0]
 
 
 def missing_file(tmp_path: Path, bundle_path: Path) -> Path:
@@ -74,7 +74,8 @@ def test_broken_model_is_not_ready(
         health = client.get("/healthz")
 
     assert ready.status_code == 503
-    assert ready.json()["detail"] == NOT_READY
+    assert ready.json()["error_code"] == "not_ready"
+    assert ready.json()["message"] == NOT_READY
     assert predict.status_code == 503
     assert health.status_code == 200
     assert health.json()["status"] == "ok"

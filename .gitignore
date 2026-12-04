@@ -40,6 +40,9 @@ data/split/
 reports/*
 # Отчеты контейнера ЛР6 (inspect, smoke) — доказательство принятой версии, хранятся в Git
 !reports/container/
+# ЛР7: OpenAPI-схема и HTTP-отчет контракта принимаемой версии
+!reports/openapi/
+!reports/api/
 models/
 artifacts/
 # MLflow: база запусков и артефакты локальные, в Git не коммитятся (ЛР4)
