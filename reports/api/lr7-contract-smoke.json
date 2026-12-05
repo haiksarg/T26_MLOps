@@ -1,0 +1,167 @@
+{
+  "base_url": "http://127.0.0.1:8080",
+  "api_version": "0.3.0",
+  "passed": true,
+  "cases": [
+    {
+      "name": "valid",
+      "request": {
+        "longitude": -122.23,
+        "latitude": 37.88,
+        "housing_median_age": 41,
+        "total_rooms": 880,
+        "total_bedrooms": 129,
+        "population": 322,
+        "households": 126,
+        "median_income": 8.3252,
+        "ocean_proximity": "NEAR BAY"
+      },
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "predicted_value": 446816.70966752135,
+        "model_version": "random_forest-seed42-data8a3727f4",
+        "request_id": "lr7-valid"
+      },
+      "request_id_header": "lr7-valid",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "age_out_of_range",
+      "request": {
+        "longitude": -122.23,
+        "latitude": 37.88,
+        "housing_median_age": 53,
+        "total_rooms": 880,
+        "total_bedrooms": 129,
+        "population": 322,
+        "households": 126,
+        "median_income": 8.3252,
+        "ocean_proximity": "NEAR BAY"
+      },
+      "expected_status": 422,
+      "actual_status": 422,
+      "response": {
+        "error_code": "validation_error",
+        "message": "Запрос не соответствует контракту",
+        "request_id": "lr7-age_out_of_range",
+        "details": [
+          {
+            "location": [
+              "body",
+              "housing_median_age"
+            ],
+            "message": "Input should be less than or equal to 52",
+            "error_type": "less_than_equal"
+          }
+        ]
+      },
+      "request_id_header": "lr7-age_out_of_range",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "unknown_field",
+      "request": {
+        "longitude": -122.23,
+        "latitude": 37.88,
+        "housing_median_age": 41,
+        "total_rooms": 880,
+        "total_bedrooms": 129,
+        "population": 322,
+        "households": 126,
+        "median_income": 8.3252,
+        "ocean_proximity": "NEAR BAY",
+        "median_house_value": 452600
+      },
+      "expected_status": 422,
+      "actual_status": 422,
+      "response": {
+        "error_code": "validation_error",
+        "message": "Запрос не соответствует контракту",
+        "request_id": "lr7-unknown_field",
+        "details": [
+          {
+            "location": [
+              "body",
+              "median_house_value"
+            ],
+            "message": "Extra inputs are not permitted",
+            "error_type": "extra_forbidden"
+          }
+        ]
+      },
+      "request_id_header": "lr7-unknown_field",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "wrong_type",
+      "request": {
+        "longitude": -122.23,
+        "latitude": 37.88,
+        "housing_median_age": "41",
+        "total_rooms": 880,
+        "total_bedrooms": 129,
+        "population": 322,
+        "households": 126,
+        "median_income": 8.3252,
+        "ocean_proximity": "NEAR BAY"
+      },
+      "expected_status": 422,
+      "actual_status": 422,
+      "response": {
+        "error_code": "validation_error",
+        "message": "Запрос не соответствует контракту",
+        "request_id": "lr7-wrong_type",
+        "details": [
+          {
+            "location": [
+              "body",
+              "housing_median_age"
+            ],
+            "message": "Input should be a valid integer",
+            "error_type": "int_type"
+          }
+        ]
+      },
+      "request_id_header": "lr7-wrong_type",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "missing_field",
+      "request": {
+        "longitude": -122.23,
+        "latitude": 37.88,
+        "housing_median_age": 41,
+        "total_rooms": 880,
+        "total_bedrooms": 129,
+        "population": 322,
+        "households": 126,
+        "ocean_proximity": "NEAR BAY"
+      },
+      "expected_status": 422,
+      "actual_status": 422,
+      "response": {
+        "error_code": "validation_error",
+        "message": "Запрос не соответствует контракту",
+        "request_id": "lr7-missing_field",
+        "details": [
+          {
+            "location": [
+              "body",
+              "median_income"
+            ],
+            "message": "Field required",
+            "error_type": "missing"
+          }
+        ]
+      },
+      "request_id_header": "lr7-missing_field",
+      "passed": true,
+      "problems": []
+    }
+  ]
+}
