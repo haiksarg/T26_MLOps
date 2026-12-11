@@ -1,0 +1,35 @@
+{
+  "model_name": "team-04-housing-price-regressor",
+  "model_version": "2",
+  "mlflow_run_id": "e0a05a0fc1d8453aa84123b35ddf7fe9",
+  "prefect_run_id": "07cc6232-29e1-4258-90ba-0a73f24717ec",
+  "source_commit": "3d042e8e9ba6100b22adf403590619711abc463b",
+  "data_sha256": "5dfc5f190ad7d0ab97854c81a2a63687edd5e7e94304a4b8b6b61e56b7b78007",
+  "resolved_model_uri": "models:/team-04-housing-price-regressor/2",
+  "candidate_model_uri": "models:/team-04-housing-price-regressor@candidate",
+  "signature_present": true,
+  "smoke_prediction": [
+    348815.0
+  ],
+  "quality_gate": {
+    "passed": true,
+    "mae": 54770.0,
+    "maximum_mae": 100000
+  },
+  "previous_champion_version": "1",
+  "champion_version": "1",
+  "reused": false,
+  "tags": {
+    "validation_status": "passed",
+    "source_commit": "3d042e8e9ba6100b22adf403590619711abc463b",
+    "data_sha256": "5dfc5f190ad7d0ab97854c81a2a63687edd5e7e94304a4b8b6b61e56b7b78007",
+    "quality_report": "run-summary.json",
+    "owner_team": "team-04",
+    "release_status": "candidate",
+    "candidate_author": "haiksarg",
+    "prefect_run_id": "07cc6232-29e1-4258-90ba-0a73f24717ec",
+    "model_sha256": "692d39f51957d5ab78f4057aea43e276d35511c8df69c2ea78380374e159d545",
+    "mae": "54770.0",
+    "maximum_mae": "100000"
+  }
+}
