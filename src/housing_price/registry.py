@@ -113,7 +113,10 @@ def register(
         bundle = load_bundle(model)
         if bundle["data"].get("prepared_sha256") != data_hash:
             raise GateRejected("Хеш подготовленных данных в bundle не совпадает")
-        if bundle["train"] != document.get("parameters", {}).get("train"):
+        parameters = document.get("parameters")
+        # Подделанный summary (parameters не объект) отклоняется отчётом, а не AttributeError.
+        summary_train = parameters.get("train") if isinstance(parameters, dict) else None
+        if bundle["train"] != summary_train:
             raise GateRejected("Параметры обучения в bundle и summary различаются")
         example = safe_example()
         predictions = smoke(bundle["model"], example)
