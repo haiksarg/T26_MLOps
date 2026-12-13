@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "model_name": "team-04-housing-price-regressor",
+  "model_version": "1",
+  "previous_champion_version": null,
+  "mlflow_run_id": "b6987626659b46b3b5458234ea1c0250",
+  "prefect_run_id": "11da8f19-ce70-47fc-9e19-878d8f25288d",
+  "source_commit": "f22f550cd0d4bf7751acf6144310c332e1f39422",
+  "data_sha256": "5dfc5f190ad7d0ab97854c81a2a63687edd5e7e94304a4b8b6b61e56b7b78007",
+  "resolved_model_uri": "models:/team-04-housing-price-regressor/1",
+  "quality_gate": {
+    "passed": true,
+    "mae": 53722.5,
+    "maximum_mae": 100000.0
+  },
+  "decision": {
+    "status": "approved",
+    "approved_by": "demo-reviewer"
+  },
+  "champion_version": "1",
+  "smoke_prediction": [
+    333990.0
+  ]
+}

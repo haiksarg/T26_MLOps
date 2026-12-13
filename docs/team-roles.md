@@ -129,3 +129,12 @@ Review по кругу: @NGHtCONTROLA проверяет PR Андрея, @icy07
 | Андрей Ильин | Gate, rejected report и сохранение champion | MAE выше порога 0 | `adreyil` |
 | Мурат | Promotion, rollback и smoke восстановленной версии | Несуществующая цель rollback | `mourberg` |
 | Кирилл Комлев | Version tags, manifest и проверка происхождения | Несовпадение reviewed version и candidate | `komlev` |
+
+# Роли команды №4 в ЛР11
+
+| Участник | Работа | Индивидуальный сценарий | Ветка для PR |
+|---|---|---|---|
+| Айк Саргсян | Метрики API, Prometheus и базовая нагрузка | Остановка API, `up=0` | `main` |
+| Андрей Ильин | JSON-логи, корреляция и приватность | Контролируемый 500 | `adreyil` |
+| Мурат | PromQL, SLI/SLO и alert rules | Повышенная задержка p95 | `mourberg` |
+| Кирилл Комлев | Grafana provisioning и dashboard | Неготовая модель, 503 | `komlev` |

@@ -192,21 +192,26 @@ def test_request_id_is_generated_when_absent(client):
 
 
 def test_metrics_count_requests_and_predictions(client):
-    client.post("/predict", json=EXAMPLE)
+    for request_id in ("lr11-case-a", "lr11-case-b"):
+        client.post("/predict", json=EXAMPLE, headers={"X-Request-ID": request_id})
     client.post("/predict", json={**EXAMPLE, "comment": "x"})
-    client.get("/missing")
+    client.get("/missing/first")
+    client.get("/missing/second")
 
     response = client.get("/metrics")
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/plain")
     text = response.text
-    assert 'housing_api_requests_total{method="POST",path="/predict",status="200"} 1' in text
-    assert 'housing_api_requests_total{method="POST",path="/predict",status="422"} 1' in text
-    assert 'housing_api_requests_total{method="GET",path="other",status="404"} 1' in text
-    assert "housing_api_predictions_total 1" in text
+    assert 'http_requests_total{method="POST",route="/predict",status="200"} 2' in text
+    assert 'http_requests_total{method="POST",route="/predict",status="422"} 1' in text
+    assert 'http_requests_total{method="GET",route="unmatched",status="404"} 2' in text
+    assert 'le="0.5",method="POST",route="/predict"' in text
+    assert 'outcome="success"} 2' in text
+    assert 'outcome="invalid"} 1' in text
+    assert 'model_info{model_name="team-04-housing-price-regressor"' in text
     assert "housing_api_model_ready 1" in text
-    assert 'path="/metrics"' not in text
+    assert all(value not in text for value in ("lr11-case-a", "lr11-case-b", "/missing/"))
 
 
 def test_metrics_show_model_not_ready(tmp_path):

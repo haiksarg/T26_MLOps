@@ -59,6 +59,14 @@ jobs:
           MLFLOW_DISABLE_AGENT_HINT: "1"
         run: |
           python scripts/registry_smoke.py --prefect-run reports/prefect/ci-${{ github.run_id }}-${{ github.run_attempt }} --output reports/registry/ci-registration.json
+      - name: Validate observability configuration
+        env:
+          IMAGE_TAG: config-check
+        run: |
+          docker compose -f compose.yaml -f compose.observability.yaml config --quiet
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" prom/prometheus:v3.15.0 check config /etc/prometheus/prometheus.yml
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" prom/prometheus:v3.15.0 test rules /etc/prometheus/alerts.test.yml
+          ! git ls-files --error-unmatch .env >/dev/null 2>&1
       # Один artifact с диагностикой quality: последний step, сохраняется и после падения.
       - name: Upload diagnostic reports
         uses: actions/upload-artifact@v7

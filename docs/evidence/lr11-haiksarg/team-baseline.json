@@ -1,0 +1,23 @@
+{
+  "student_id": "team-baseline",
+  "requests": 200,
+  "invalid_every": 10,
+  "expected_statuses": {
+    "200": 180,
+    "422": 20
+  },
+  "statuses": {
+    "200": 180,
+    "422": 20
+  },
+  "example_request": {
+    "request_id": "lr11-team-baseline-0001",
+    "model_version": "1"
+  },
+  "latency_ms": {
+    "mean": 18.373873160016956,
+    "p50": 19.911978999971325,
+    "p95": 22.97583399922587,
+    "max": 28.954042000805202
+  }
+}

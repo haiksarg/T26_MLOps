@@ -1,0 +1,26 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - series: 'up{job="housing-price-api",instance="app:8080"}'
+        values: '1 0x14 1x4'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: HousingPriceServiceDown
+        exp_alerts: []
+      - eval_time: 1m10s
+        alertname: HousingPriceServiceDown
+        exp_alerts:
+          - exp_labels:
+              instance: app:8080
+              job: housing-price-api
+              severity: critical
+              team: team-04
+            exp_annotations:
+              summary: Prometheus не получает метрики API
+              runbook: docs/runbooks/housing-price-api.md#housingpriceservicedown
+      - eval_time: 1m25s
+        alertname: HousingPriceServiceDown
+        exp_alerts: []

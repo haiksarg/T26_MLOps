@@ -1,0 +1,16 @@
+services:
+  app:
+    environment:
+      MODEL_NAME: ${MODEL_NAME:-team-04-housing-price-regressor}
+      MODEL_VERSION: ${MODEL_VERSION:-local}
+      MODEL_SOURCE_COMMIT: ${MODEL_SOURCE_COMMIT:-unknown}
+
+  prometheus:
+    image: prom/prometheus:v3.15.0
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus

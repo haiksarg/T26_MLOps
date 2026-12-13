@@ -7,13 +7,14 @@
 Контракт (схемы, коды ответов, request ID, совместимость) описан в docs/api.md.
 """
 
+import json
 import logging
 import math
 import os
 import re
+import sys
 import time
 import uuid
-from collections import Counter
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
@@ -25,9 +26,17 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from housing_price.observability import METHODS, ROUTES, Metrics, ModelIdentity
 from housing_price.train import BundleError, load_bundle
 
 LOGGER = logging.getLogger("uvicorn.error")
+REQUEST_LOGGER = logging.getLogger("housing_price.http")
+if not REQUEST_LOGGER.handlers:
+    request_log_handler = logging.StreamHandler(sys.stdout)
+    request_log_handler.setFormatter(logging.Formatter("%(message)s"))
+    REQUEST_LOGGER.addHandler(request_log_handler)
+REQUEST_LOGGER.setLevel(logging.INFO)
+REQUEST_LOGGER.propagate = False
 API_VERSION = "0.3.0"
 DEFAULT_MODEL_PATH = "models/model.joblib"
 NOT_READY = "модель не загружена"
@@ -162,48 +171,6 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
 }
 
 
-class Metrics:
-    """Технические счетчики в текстовом формате Prometheus (без внешних зависимостей)."""
-
-    def __init__(self) -> None:
-        self.requests: Counter[tuple[str, str, int]] = Counter()
-        self.duration_sum: Counter[str] = Counter()
-        self.duration_count: Counter[str] = Counter()
-        self.predictions = 0
-
-    def observe(self, method: str, path: str, status: int, seconds: float) -> None:
-        self.requests[(method, path, status)] += 1
-        self.duration_sum[path] += seconds
-        self.duration_count[path] += 1
-
-    def render(self, model_ready: bool) -> str:
-        lines = [
-            "# HELP housing_api_requests_total HTTP-запросы по методу, пути и коду ответа.",
-            "# TYPE housing_api_requests_total counter",
-        ]
-        for (method, path, status), value in sorted(self.requests.items()):
-            labels = f'method="{method}",path="{path}",status="{status}"'
-            lines.append(f"housing_api_requests_total{{{labels}}} {value}")
-        lines += [
-            "# HELP housing_api_request_duration_seconds Время обработки запроса.",
-            "# TYPE housing_api_request_duration_seconds summary",
-        ]
-        for path in sorted(self.duration_count):
-            label = f'path="{path}"'
-            name = "housing_api_request_duration_seconds"
-            lines.append(f"{name}_sum{{{label}}} {self.duration_sum[path]:.6f}")
-            lines.append(f"{name}_count{{{label}}} {self.duration_count[path]}")
-        lines += [
-            "# HELP housing_api_predictions_total Успешные прогнозы.",
-            "# TYPE housing_api_predictions_total counter",
-            f"housing_api_predictions_total {self.predictions}",
-            "# HELP housing_api_model_ready 1, если модель загружена.",
-            "# TYPE housing_api_model_ready gauge",
-            f"housing_api_model_ready {int(model_ready)}",
-        ]
-        return "\n".join(lines) + "\n"
-
-
 def model_version(bundle: dict[str, Any]) -> str:
     """Версия модели из bundle: вариант, seed и начало SHA-256 данных обучения."""
     train = bundle["train"]
@@ -234,7 +201,8 @@ def error_response(
 def route_path(request: Request) -> str:
     """Шаблон пути для метрик: неизвестные пути сводятся к одной метке."""
     route = request.scope.get("route")
-    return getattr(route, "path", "other")
+    template = getattr(route, "path", None)
+    return template if template in ROUTES else "unmatched"
 
 
 def create_app(model_path: Path | None = None) -> FastAPI:
@@ -244,6 +212,8 @@ def create_app(model_path: Path | None = None) -> FastAPI:
     async def lifespan(api: FastAPI):
         api.state.bundle = None
         api.state.model_version = None
+        api.state.identity = None
+        metrics.set_model(None)
         if not path.is_file():
             LOGGER.warning("модель не готова: файл модели отсутствует: %s", path)
         else:
@@ -253,7 +223,14 @@ def create_app(model_path: Path | None = None) -> FastAPI:
                 LOGGER.error("ошибка загрузки модели: %s", exc)
                 raise
             api.state.bundle = bundle
-            api.state.model_version = os.getenv("MODEL_VERSION") or model_version(bundle)
+            identity = bundle.get("release_identity") or {
+                "name": os.getenv("MODEL_NAME") or "team-04-housing-price-regressor",
+                "version": os.getenv("MODEL_VERSION") or model_version(bundle),
+                "source_commit": os.getenv("MODEL_SOURCE_COMMIT") or "unknown",
+            }
+            api.state.identity = ModelIdentity(**identity)
+            api.state.model_version = api.state.identity.version
+            metrics.set_model(api.state.identity)
             LOGGER.info("модель загружена: %s (%s)", path, api.state.model_version)
         yield
 
@@ -276,15 +253,32 @@ def create_app(model_path: Path | None = None) -> FastAPI:
             request_id = str(uuid.uuid4())
         request.state.request_id = request_id
         started = time.perf_counter()
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            response = await internal_handler(request, exc)
         response.headers[REQUEST_ID_HEADER] = request_id
-        if route_path(request) != "/metrics":
-            metrics.observe(
-                request.method,
-                route_path(request),
-                response.status_code,
-                time.perf_counter() - started,
-            )
+        route = route_path(request)
+        method = request.method if request.method in METHODS else "OTHER"
+        elapsed = time.perf_counter() - started
+        identity = api.state.identity
+        metrics.observe(method, route, response.status_code, elapsed, identity)
+        REQUEST_LOGGER.info(
+            "%s",
+            json.dumps(
+                {
+                    "event": "http_request",
+                    "request_id": request_id,
+                    "method": method,
+                    "route": route,
+                    "status": response.status_code,
+                    "duration_ms": round(elapsed * 1000, 3),
+                    "model_name": identity.name if identity else None,
+                    "model_version": identity.version if identity else None,
+                    "source_commit": identity.source_commit if identity else None,
+                }
+            ),
+        )
         return response
 
     @api.exception_handler(RequestValidationError)
@@ -308,10 +302,10 @@ def create_app(model_path: Path | None = None) -> FastAPI:
         code = ERROR_CODES.get(exc.status_code, "internal_error")
         return error_response(request, exc.status_code, code)
 
-    @api.exception_handler(Exception)
     async def internal_handler(request: Request, exc: Exception) -> JSONResponse:
-        # Stack trace остается в логе сервиса, клиент получает только код и request ID.
-        LOGGER.exception("необработанная ошибка, request_id=%s", request_id_of(request))
+        LOGGER.error(
+            "необработанная ошибка: %s, request_id=%s", type(exc).__name__, request_id_of(request)
+        )
         return error_response(request, 500, "internal_error")
 
     @api.get("/healthz", response_model=StatusResponse, tags=["service"])
@@ -343,7 +337,6 @@ def create_app(model_path: Path | None = None) -> FastAPI:
         value = float(bundle["model"].predict(frame)[0])
         if not math.isfinite(value) or value <= 0:
             raise ValueError(f"модель вернула недопустимый прогноз: {value}")
-        metrics.predictions += 1
         return PredictionResponse(
             predicted_value=value,
             model_version=api.state.model_version,
@@ -353,7 +346,7 @@ def create_app(model_path: Path | None = None) -> FastAPI:
     @api.get("/metrics", response_class=PlainTextResponse, tags=["service"])
     def metrics_endpoint() -> PlainTextResponse:
         return PlainTextResponse(
-            metrics.render(api.state.bundle is not None),
+            metrics.render(),
             media_type="text/plain; version=0.0.4",
         )
 

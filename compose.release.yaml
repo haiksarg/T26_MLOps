@@ -1,0 +1,9 @@
+services:
+  app:
+    volumes:
+      - type: bind
+        source: ${RELEASE_BUNDLE:?задайте RELEASE_BUNDLE из export_registry_bundle.py}
+        target: /app/models/model.joblib
+        read_only: true
+        bind:
+          create_host_path: false

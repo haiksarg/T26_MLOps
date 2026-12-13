@@ -1,0 +1,12 @@
+groups:
+  - name: housing-price
+    rules:
+      - alert: HousingPriceServiceDown
+        expr: up{job="housing-price-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: team-04
+        annotations:
+          summary: Prometheus не получает метрики API
+          runbook: docs/runbooks/housing-price-api.md#housingpriceservicedown

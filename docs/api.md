@@ -116,9 +116,10 @@ curl -i -X POST http://127.0.0.1:8080/predict -H 'Content-Type: application/json
 
 `GET /metrics` возвращает текст в формате Prometheus без внешних зависимостей:
 
-- `housing_api_requests_total{method,path,status}`. Метка `path` — шаблон маршрута, неизвестные пути сведены в `other`, поэтому число меток ограничено.
-- `housing_api_request_duration_seconds_sum` и `_count` по пути.
-- `housing_api_predictions_total` — успешные прогнозы.
+- `http_requests_total{method,route,status}`. Неизвестные маршруты сведены в `unmatched`.
+- `http_request_duration_seconds` — histogram по методу и шаблону маршрута.
+- `prediction_outcomes_total{outcome,model_version}` — исходы прогнозов.
+- `model_info{model_name,model_version,source_commit}` — активная модель.
 - `housing_api_model_ready` — 1, если модель загружена.
 
 Запросы к самому `/metrics` не учитываются. Метрики хранятся в памяти процесса и обнуляются при перезапуске.

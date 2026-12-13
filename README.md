@@ -304,3 +304,7 @@ Prefect flow выполняет четыре стадии, пишет отчёт
 ## Реестр и выпуск модели (ЛР10)
 
 [Регистрация, проверка кандидата, promotion и rollback](docs/registry.md).
+
+## Наблюдаемость сервиса (ЛР11)
+
+[Prometheus, точная версия модели, нагрузка и runbook](docs/observability/README.md).
