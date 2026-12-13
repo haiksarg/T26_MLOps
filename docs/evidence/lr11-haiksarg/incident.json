@@ -1,0 +1,54 @@
+{
+  "query": "up{job=\"housing-price-api\"}",
+  "events": [
+    {
+      "phase": "baseline",
+      "time_utc": "2026-12-13T11:53:14.386740+00:00",
+      "up": 1
+    },
+    {
+      "phase": "api_stopped",
+      "time_utc": "2026-12-13T11:53:14.515730+00:00"
+    },
+    {
+      "phase": "pending",
+      "time_utc": "2026-12-13T11:53:16.525149+00:00",
+      "up": 0,
+      "alert": "HousingPriceServiceDown"
+    },
+    {
+      "phase": "firing",
+      "time_utc": "2026-12-13T11:54:16.797102+00:00",
+      "up": 0,
+      "alert": "HousingPriceServiceDown"
+    },
+    {
+      "phase": "resolved",
+      "time_utc": "2026-12-13T11:54:21.834373+00:00",
+      "up": 1,
+      "readyz": 200
+    }
+  ],
+  "recovery": {
+    "student_id": "recovery",
+    "requests": 1,
+    "invalid_every": 2,
+    "expected_statuses": {
+      "200": 1,
+      "422": 0
+    },
+    "statuses": {
+      "200": 1
+    },
+    "example_request": {
+      "request_id": "lr11-recovery-0001",
+      "model_version": "1"
+    },
+    "latency_ms": {
+      "mean": 55.719082999530656,
+      "p50": 55.719082999530656,
+      "p95": 55.719082999530656,
+      "max": 55.719082999530656
+    }
+  }
+}

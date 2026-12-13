@@ -1,0 +1,23 @@
+{
+  "student_id": "haiksarg",
+  "requests": 60,
+  "invalid_every": 6,
+  "expected_statuses": {
+    "200": 50,
+    "422": 10
+  },
+  "statuses": {
+    "200": 50,
+    "422": 10
+  },
+  "example_request": {
+    "request_id": "lr11-haiksarg-0001",
+    "model_version": "1"
+  },
+  "latency_ms": {
+    "mean": 16.9276986332837,
+    "p50": 19.83135449972906,
+    "p95": 21.422291999442677,
+    "max": 26.759207999930368
+  }
+}

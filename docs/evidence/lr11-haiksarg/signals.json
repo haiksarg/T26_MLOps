@@ -1,0 +1,49 @@
+{
+  "rate": {
+    "query": "sum by (route) (rate(http_requests_total{route=\"/predict\"}[5m]))",
+    "result": [
+      {
+        "metric": {
+          "route": "/predict"
+        },
+        "value": [
+          1797162794.383,
+          "0.9616826666666666"
+        ]
+      }
+    ]
+  },
+  "p95": {
+    "query": "histogram_quantile(0.95,sum by (route,le) (rate(http_request_duration_seconds_bucket{route=\"/predict\"}[5m])))",
+    "result": [
+      {
+        "metric": {
+          "route": "/predict"
+        },
+        "value": [
+          1797162794.386,
+          "0.024506539399824733"
+        ]
+      }
+    ]
+  },
+  "model_info": {
+    "__name__": "model_info",
+    "instance": "127.0.0.1:59915",
+    "job": "housing-price-api",
+    "model_name": "team-04-housing-price-regressor",
+    "model_version": "1",
+    "source_commit": "f22f550cd0d4bf7751acf6144310c332e1f39422"
+  },
+  "request_log": {
+    "event": "http_request",
+    "request_id": "lr11-haiksarg-0001",
+    "method": "POST",
+    "route": "/predict",
+    "status": 200,
+    "duration_ms": 24.759,
+    "model_name": "team-04-housing-price-regressor",
+    "model_version": "1",
+    "source_commit": "f22f550cd0d4bf7751acf6144310c332e1f39422"
+  }
+}
