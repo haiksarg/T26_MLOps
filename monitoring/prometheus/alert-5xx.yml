@@ -1,0 +1,18 @@
+groups:
+  - name: housing-price-5xx
+    rules:
+      # Доля 5xx среди всех ответов POST /predict. В числителе только 5xx: 422 (ошибка клиента)
+      # не считается отказом сервиса. clamp_min защищает от деления на ноль без трафика.
+      - alert: HousingPriceHigh5xxRatio
+        expr: |
+          sum(rate(http_requests_total{method="POST",route="/predict",status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(http_requests_total{method="POST",route="/predict"}[5m])), 0.001)
+          > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          team: team-04
+        annotations:
+          summary: Доля 5xx на POST /predict выше 5% за 5 минут
+          runbook: docs/runbooks/housing-price-5xx.md#housingpricehigh5xxratio

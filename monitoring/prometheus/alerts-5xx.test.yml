@@ -1,0 +1,95 @@
+# Имя файла не начинается с `alert-`, чтобы glob rule_files в prometheus.yml не принял тест за правила.
+rule_files:
+  - alert-5xx.yml
+evaluation_interval: 15s
+tests:
+  # 10% ответов predict — 500, 422 идёт отдельно и в числитель не входит.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{method="POST",route="/predict",status="200"}'
+        values: '0+9x80'
+      - series: 'http_requests_total{method="POST",route="/predict",status="500"}'
+        values: '0+1x80'
+      - series: 'http_requests_total{method="POST",route="/predict",status="422"}'
+        values: '0+5x80'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: HousingPriceHigh5xxRatio
+        exp_alerts: []
+      # До истечения for: 2m alert в состоянии pending и в exp_alerts (firing) не входит.
+      - eval_time: 2m
+        alertname: HousingPriceHigh5xxRatio
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: HousingPriceHigh5xxRatio
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              team: team-04
+            exp_annotations:
+              summary: Доля 5xx на POST /predict выше 5% за 5 минут
+              runbook: docs/runbooks/housing-price-5xx.md#housingpricehigh5xxratio
+  # Только 422: клиент шлёт неверные запросы, сервис исправен, alert молчит.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{method="POST",route="/predict",status="200"}'
+        values: '0+9x80'
+      - series: 'http_requests_total{method="POST",route="/predict",status="422"}'
+        values: '0+50x80'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HousingPriceHigh5xxRatio
+        exp_alerts: []
+  # 4% ошибок ниже порога 5%.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{method="POST",route="/predict",status="200"}'
+        values: '0+24x80'
+      - series: 'http_requests_total{method="POST",route="/predict",status="500"}'
+        values: '0+1x80'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HousingPriceHigh5xxRatio
+        exp_alerts: []
+  # 5xx на другом маршруте не относятся к predict.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{method="POST",route="/predict",status="200"}'
+        values: '0+10x80'
+      - series: 'http_requests_total{method="POST",route="unmatched",status="500"}'
+        values: '0+10x80'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HousingPriceHigh5xxRatio
+        exp_alerts: []
+  # Ошибки только 2 минуты : после остановки окно 5m очищается, alert исчезает.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{method="POST",route="/predict",status="200"}'
+        values: '0+9x80'
+      - series: 'http_requests_total{method="POST",route="/predict",status="500"}'
+        values: '0+1x40 40+0x40'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: HousingPriceHigh5xxRatio
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              team: team-04
+            exp_annotations:
+              summary: Доля 5xx на POST /predict выше 5% за 5 минут
+              runbook: docs/runbooks/housing-price-5xx.md#housingpricehigh5xxratio
+      - eval_time: 16m
+        alertname: HousingPriceHigh5xxRatio
+        exp_alerts: []
+  # Ошибки короче for: 2m не доходят до firing.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{method="POST",route="/predict",status="200"}'
+        values: '0+9x80'
+      - series: 'http_requests_total{method="POST",route="/predict",status="500"}'
+        values: '0+0x20 0+1x6 6+0x54'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HousingPriceHigh5xxRatio
+        exp_alerts: []
