@@ -43,5 +43,18 @@ release identity экспортированного bundle. `SOURCE_COMMIT` по
 Скрипт нагрузки отправляет не больше 300 последовательных запросов на loopback.
 В отчёте client timings, в Prometheus — server timings по buckets.
 
-[Runbook](../runbooks/housing-price-api.md) описывает остановку и восстановление API.
+## Grafana
+
+В `.env` задайте `GRAFANA_ADMIN_PASSWORD` — без него `docker compose` не запустит стек.
+Grafana OSS 13.2.4 доступна на `127.0.0.1:3000` (пользователь `admin`). Источник данных
+Prometheus и dashboard **Housing Price API — team 04** в папке **Team 04** подключаются из
+`monitoring/grafana/provisioning` при старте, ручная настройка не нужна. Панели: request rate,
+доля 5xx на `/predict`, p95 по маршруту, исходы предсказаний по версии модели, `up` и `model_info`;
+все окна `rate` — 1m.
+
+Alert `HousingPriceModelNotReady` (`monitoring/prometheus/alert-readiness.yml`) срабатывает,
+когда API отвечает, но модель не загружена дольше минуты.
+
+[Runbook](../runbooks/housing-price-api.md) описывает остановку и восстановление API,
+[runbook readiness](../runbooks/housing-price-readiness.md) — неготовую модель.
 [Шаблон карточки](../evidence/lr11-evidence-card.md).

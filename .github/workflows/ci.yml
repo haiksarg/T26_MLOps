@@ -62,10 +62,13 @@ jobs:
       - name: Validate observability configuration
         env:
           IMAGE_TAG: config-check
+          # Тестовое значение только для docker compose config; настоящий пароль задаётся в локальном .env.
+          GRAFANA_ADMIN_PASSWORD: ci-config-check-only
         run: |
           docker compose -f compose.yaml -f compose.observability.yaml config --quiet
           docker run --rm --entrypoint /bin/promtool -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" prom/prometheus:v3.15.0 check config /etc/prometheus/prometheus.yml
           docker run --rm --entrypoint /bin/promtool -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" prom/prometheus:v3.15.0 test rules /etc/prometheus/alerts.test.yml
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" prom/prometheus:v3.15.0 test rules /etc/prometheus/readiness-alerts.test.yml
           ! git ls-files --error-unmatch .env >/dev/null 2>&1
       # Один artifact с диагностикой quality: последний step, сохраняется и после падения.
       - name: Upload diagnostic reports

@@ -1,0 +1,12 @@
+# Dashboard API цены жилья загружается из файла репозитория при старте Grafana.
+apiVersion: 1
+
+providers:
+  - name: housing-price
+    folder: Team 04
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards

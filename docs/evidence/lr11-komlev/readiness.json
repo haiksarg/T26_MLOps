@@ -1,0 +1,132 @@
+{
+  "alert": "HousingPriceModelNotReady",
+  "fault": "MODEL_PATH=/app/models/missing.joblib (временный override, не в Git)",
+  "fault_predict_statuses": {
+    "lr11-komlev-fault-01": 503,
+    "lr11-komlev-fault-02": 503,
+    "lr11-komlev-fault-03": 503
+  },
+  "recovered_predict_status": 200,
+  "recovered_request_log": [
+    "app-1  | {\"event\": \"http_request\", \"request_id\": \"lr11-komlev-recovered-01\", \"method\": \"POST\", \"route\": \"/predict\", \"status\": 200, \"duration_ms\": 58.513, \"model_name\": \"team-04-housing-price-regressor\", \"model_version\": \"1\", \"source_commit\": \"cec10f68e6cf48d29a07db67ca14cad3cbe37a47\"}"
+  ],
+  "timeline": [
+    {
+      "phase": "baseline",
+      "time": "2026-12-14T13:35:49+00:00",
+      "readyz": 200,
+      "model_ready": [
+        "1"
+      ],
+      "target_up": [
+        "1"
+      ],
+      "alert": {
+        "state": "inactive",
+        "active_at": null
+      },
+      "prediction_outcomes": {
+        "1/success": "72",
+        "1/invalid": "12"
+      }
+    },
+    {
+      "phase": "fault_503",
+      "time": "2026-12-14T13:35:53+00:00",
+      "readyz": 503,
+      "model_ready": [],
+      "target_up": [
+        "0"
+      ],
+      "alert": {
+        "state": "inactive",
+        "active_at": null
+      },
+      "prediction_outcomes": {}
+    },
+    {
+      "phase": "inactive",
+      "time": "2026-12-14T13:35:53+00:00",
+      "readyz": 503,
+      "model_ready": [],
+      "target_up": [
+        "0"
+      ],
+      "alert": {
+        "state": "inactive",
+        "active_at": null
+      },
+      "prediction_outcomes": {}
+    },
+    {
+      "phase": "pending",
+      "time": "2026-12-14T13:36:03+00:00",
+      "readyz": 503,
+      "model_ready": [
+        "0"
+      ],
+      "target_up": [
+        "1"
+      ],
+      "alert": {
+        "state": "pending",
+        "active_at": "2026-12-14T13:35:58.25975033Z"
+      },
+      "prediction_outcomes": {
+        "unavailable/not_ready": "3"
+      }
+    },
+    {
+      "phase": "firing",
+      "time": "2026-12-14T13:36:58+00:00",
+      "readyz": 503,
+      "model_ready": [
+        "0"
+      ],
+      "target_up": [
+        "1"
+      ],
+      "alert": {
+        "state": "firing",
+        "active_at": "2026-12-14T13:35:58.25975033Z"
+      },
+      "prediction_outcomes": {
+        "unavailable/not_ready": "3"
+      }
+    },
+    {
+      "phase": "recovered_200",
+      "time": "2026-12-14T13:37:02+00:00",
+      "readyz": 200,
+      "model_ready": [
+        "1"
+      ],
+      "target_up": [
+        "1"
+      ],
+      "alert": {
+        "state": "firing",
+        "active_at": "2026-12-14T13:35:58.25975033Z"
+      },
+      "prediction_outcomes": {}
+    },
+    {
+      "phase": "resolved",
+      "time": "2026-12-14T13:37:07+00:00",
+      "readyz": 200,
+      "model_ready": [
+        "1"
+      ],
+      "target_up": [
+        "1"
+      ],
+      "alert": {
+        "state": "inactive",
+        "active_at": null
+      },
+      "prediction_outcomes": {
+        "1/success": "1"
+      }
+    }
+  ]
+}

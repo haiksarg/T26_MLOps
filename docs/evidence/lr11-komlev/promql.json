@@ -1,0 +1,128 @@
+{
+  "evaluated_at": "2026-12-14T12:51:50Z",
+  "window": "1m",
+  "results": {
+    "predict_by_status_total": {
+      "query": "sum by (status) (http_requests_total{job=\"housing-price-api\",route=\"/predict\"})",
+      "result": [
+        {
+          "labels": {
+            "status": "200"
+          },
+          "value": "72"
+        },
+        {
+          "labels": {
+            "status": "422"
+          },
+          "value": "12"
+        }
+      ]
+    },
+    "outcomes_by_version_total": {
+      "query": "sum by (outcome, model_version) (prediction_outcomes_total{job=\"housing-price-api\"})",
+      "result": [
+        {
+          "labels": {
+            "model_version": "1",
+            "outcome": "success"
+          },
+          "value": "72"
+        },
+        {
+          "labels": {
+            "model_version": "1",
+            "outcome": "invalid"
+          },
+          "value": "12"
+        }
+      ]
+    },
+    "request_rate_1m": {
+      "query": "sum by (route) (rate(http_requests_total{job=\"housing-price-api\"}[1m]))",
+      "result": [
+        {
+          "labels": {
+            "route": "/readyz"
+          },
+          "value": "0.10909289259804725"
+        },
+        {
+          "labels": {
+            "route": "/metrics"
+          },
+          "value": "0.20000363642975327"
+        },
+        {
+          "labels": {
+            "route": "/predict"
+          },
+          "value": "0"
+        }
+      ]
+    },
+    "predict_5xx_ratio_1m": {
+      "query": "sum(rate(http_requests_total{job=\"housing-price-api\",route=\"/predict\",status=~\"5..\"}[1m])) / clamp_min(sum(rate(http_requests_total{job=\"housing-price-api\",route=\"/predict\"}[1m])), 0.001)",
+      "result": []
+    },
+    "p95_by_route_1m": {
+      "query": "histogram_quantile(0.95, sum by (route, le) (rate(http_request_duration_seconds_bucket{job=\"housing-price-api\"}[1m])))",
+      "result": [
+        {
+          "labels": {
+            "route": "/predict"
+          },
+          "value": "NaN"
+        },
+        {
+          "labels": {
+            "route": "/readyz"
+          },
+          "value": "0.004750000000000001"
+        },
+        {
+          "labels": {
+            "route": "/metrics"
+          },
+          "value": "0.00475"
+        }
+      ]
+    },
+    "target_up": {
+      "query": "up{job=\"housing-price-api\"}",
+      "result": [
+        {
+          "labels": {
+            "__name__": "up"
+          },
+          "value": "1"
+        }
+      ]
+    },
+    "model_ready": {
+      "query": "housing_api_model_ready{job=\"housing-price-api\"}",
+      "result": [
+        {
+          "labels": {
+            "__name__": "housing_api_model_ready"
+          },
+          "value": "1"
+        }
+      ]
+    },
+    "model_info": {
+      "query": "model_info{job=\"housing-price-api\"} == 1",
+      "result": [
+        {
+          "labels": {
+            "__name__": "model_info",
+            "model_name": "team-04-housing-price-regressor",
+            "model_version": "1",
+            "source_commit": "cec10f68e6cf48d29a07db67ca14cad3cbe37a47"
+          },
+          "value": "1"
+        }
+      ]
+    }
+  }
+}

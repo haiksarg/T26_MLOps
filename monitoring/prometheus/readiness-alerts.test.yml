@@ -1,0 +1,29 @@
+rule_files:
+  - alert-readiness.yml
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - series: 'housing_api_model_ready{job="housing-price-api",instance="app:8080"}'
+        values: '1x2 0x14 1x4'
+    alert_rule_test:
+      - eval_time: 10s
+        alertname: HousingPriceModelNotReady
+        exp_alerts: []
+      - eval_time: 45s
+        alertname: HousingPriceModelNotReady
+        exp_alerts: []
+      - eval_time: 1m20s
+        alertname: HousingPriceModelNotReady
+        exp_alerts:
+          - exp_labels:
+              instance: app:8080
+              job: housing-price-api
+              severity: warning
+              team: team-04
+            exp_annotations:
+              summary: Модель API не загружена, /readyz отвечает 503
+              runbook: docs/runbooks/housing-price-readiness.md#housingpricemodelnotready
+      - eval_time: 1m30s
+        alertname: HousingPriceModelNotReady
+        exp_alerts: []

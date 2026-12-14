@@ -1,0 +1,14 @@
+groups:
+  - name: housing-price-readiness
+    rules:
+      - alert: HousingPriceModelNotReady
+        # API отвечает на scrape, но модель не загружена: /readyz и /predict дают 503.
+        # Полную недоступность API покрывает HousingPriceServiceDown.
+        expr: housing_api_model_ready{job="housing-price-api"} == 0
+        for: 1m
+        labels:
+          severity: warning
+          team: team-04
+        annotations:
+          summary: Модель API не загружена, /readyz отвечает 503
+          runbook: docs/runbooks/housing-price-readiness.md#housingpricemodelnotready

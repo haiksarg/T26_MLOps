@@ -1,0 +1,23 @@
+{
+  "student_id": "komlev",
+  "requests": 84,
+  "invalid_every": 7,
+  "expected_statuses": {
+    "200": 72,
+    "422": 12
+  },
+  "statuses": {
+    "200": 72,
+    "422": 12
+  },
+  "example_request": {
+    "request_id": "lr11-komlev-0001",
+    "model_version": "1"
+  },
+  "latency_ms": {
+    "mean": 18.514287265134044,
+    "p50": 19.042083527892828,
+    "p95": 21.42045903019607,
+    "max": 90.42208298342302
+  }
+}
