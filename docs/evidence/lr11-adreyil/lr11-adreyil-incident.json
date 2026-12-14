@@ -1,0 +1,56 @@
+{
+  "alert": "HousingPriceHigh5xxRatio",
+  "promql": "sum(rate(http_requests_total{method=\"POST\",route=\"/predict\",status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total{method=\"POST\",route=\"/predict\"}[5m])), 0.001)",
+  "window": "5m",
+  "for": "2m",
+  "fail_every": 3,
+  "responses": {
+    "200": 601,
+    "500": 137,
+    "0": 2
+  },
+  "sample_failure": {
+    "request_id": "lr11-incident-00060",
+    "response_header_request_id": "lr11-incident-00060",
+    "response_body_request_id": "lr11-incident-00060",
+    "status": 500,
+    "time": "2026-12-14T11:17:38Z"
+  },
+  "timeline": [
+    {
+      "time": "2026-12-14T11:16:37Z",
+      "phase": "baseline",
+      "alert_state": "inactive",
+      "ratio": null
+    },
+    {
+      "time": "2026-12-14T11:17:38Z",
+      "event": "incident_start"
+    },
+    {
+      "time": "2026-12-14T11:17:55Z",
+      "phase": "incident",
+      "alert_state": "pending",
+      "ratio": 0.0805
+    },
+    {
+      "time": "2026-12-14T11:19:53Z",
+      "phase": "incident",
+      "alert_state": "firing",
+      "ratio": 0.2312
+    },
+    {
+      "time": "2026-12-14T11:24:38Z",
+      "event": "recovery_start"
+    },
+    {
+      "time": "2026-12-14T11:28:57Z",
+      "phase": "recovery",
+      "alert_state": "inactive",
+      "ratio": 0.0486
+    }
+  ],
+  "final_alert_state": "inactive",
+  "final_ratio": 0.0228,
+  "finished": "2026-12-14T11:29:18Z"
+}

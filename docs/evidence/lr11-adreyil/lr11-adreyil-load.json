@@ -1,0 +1,23 @@
+{
+  "student_id": "adreyil",
+  "requests": 72,
+  "invalid_every": 8,
+  "expected_statuses": {
+    "200": 63,
+    "422": 9
+  },
+  "statuses": {
+    "200": 63,
+    "422": 9
+  },
+  "example_request": {
+    "request_id": "lr11-adreyil-0001",
+    "model_version": "1"
+  },
+  "latency_ms": {
+    "mean": 31.764120833258858,
+    "p50": 25.02100000037899,
+    "p95": 48.13839999951597,
+    "max": 82.81729999907839
+  }
+}

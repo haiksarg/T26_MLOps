@@ -1,0 +1,15 @@
+{
+  "request_id": "lr11-adreyil-0001",
+  "source": "docker compose logs app (одна строка http_request из нагрузки)",
+  "log": {
+    "event": "http_request",
+    "request_id": "lr11-adreyil-0001",
+    "method": "POST",
+    "route": "/predict",
+    "status": 200,
+    "duration_ms": 44.503,
+    "model_name": "team-04-housing-price-regressor",
+    "model_version": "1",
+    "source_commit": "8cc77a5d71fd265cfee056ec015ff547b3d25c16"
+  }
+}

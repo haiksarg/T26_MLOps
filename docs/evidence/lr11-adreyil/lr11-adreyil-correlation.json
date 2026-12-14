@@ -1,0 +1,49 @@
+{
+  "request_id": "lr11-incident-corr-1",
+  "note": "Корреляция снята коротким повтором того же временного кода на ветке lr11-adreyil-incident (ветка удалена, PR содержит нормальный сервис). Alert lifecycle снят отдельным запуском: lr11-adreyil-incident.json.",
+  "response": {
+    "status": 500,
+    "header_x_request_id": "lr11-incident-corr-1",
+    "body": {
+      "error_code": "internal_error",
+      "message": "Внутренняя ошибка сервиса",
+      "request_id": "lr11-incident-corr-1",
+      "details": []
+    }
+  },
+  "log_lines": [
+    {
+      "logger": "uvicorn.error",
+      "text": "необработанная ошибка: RuntimeError, request_id=lr11-incident-corr-1"
+    },
+    {
+      "logger": "housing_price.http",
+      "json": {
+        "event": "http_request",
+        "request_id": "lr11-incident-corr-1",
+        "method": "POST",
+        "route": "/predict",
+        "status": 500,
+        "duration_ms": 1.519,
+        "model_name": "team-04-housing-price-regressor",
+        "model_version": "1",
+        "source_commit": "8cc77a5d71fd265cfee056ec015ff547b3d25c16"
+      }
+    }
+  ],
+  "checks": {
+    "header_equals_body_equals_log": true,
+    "exception_text_in_response_or_log": false,
+    "release_identity": {
+      "model_name": "team-04-housing-price-regressor",
+      "model_version": "1",
+      "source_commit": "8cc77a5d71fd265cfee056ec015ff547b3d25c16"
+    }
+  },
+  "alert_run_sample": {
+    "request_id": "lr11-incident-00060",
+    "header": "lr11-incident-00060",
+    "body": "lr11-incident-00060",
+    "status": 500
+  }
+}
