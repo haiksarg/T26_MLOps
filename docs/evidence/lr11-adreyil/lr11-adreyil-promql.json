@@ -1,0 +1,25 @@
+{
+  "observed_at": "2026-12-14T11:38:57Z",
+  "note": "Свежий контейнер app после нагрузки 72 запроса; счётчики с нуля. Prometheus 127.0.0.1:9090, target housing-price-api.",
+  "queries": [
+    {
+      "promql": "http_requests_total{route=\"/predict\"}",
+      "window": "мгновенное значение счётчика (instant query)",
+      "result": {
+        "POST /predict status=200": 63,
+        "POST /predict status=422": 9
+      },
+      "expected": {
+        "200": 63,
+        "422": 9
+      }
+    },
+    {
+      "promql": "up{job=\"housing-price-api\"}",
+      "window": "instant query",
+      "result": {
+        "instance app:8080": 1
+      }
+    }
+  ]
+}

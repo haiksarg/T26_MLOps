@@ -44,4 +44,5 @@ release identity экспортированного bundle. `SOURCE_COMMIT` по
 В отчёте client timings, в Prometheus — server timings по buckets.
 
 [Runbook](../runbooks/housing-price-api.md) описывает остановку и восстановление API.
+[Runbook 5xx](../runbooks/housing-price-5xx.md) описывает диагностику 500 на `/predict` по request ID.
 [Шаблон карточки](../evidence/lr11-evidence-card.md).
